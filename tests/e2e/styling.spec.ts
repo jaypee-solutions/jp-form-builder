@@ -143,7 +143,7 @@ test.describe( 'Form styling', () => {
 			await expect( canvas.locator( '.wp-block-jp-form-builder-embed' ).first() ).toHaveClass( /is-style-soft/ );
 
 			await page.getByRole( 'button', { name: 'Field background' } ).click();
-			await page.getByRole( 'option', { name: 'Accent 1' } ).click();
+			await page.getByRole( 'option', { name: 'Accent', exact: true } ).click();
 			await page.keyboard.press( 'Escape' );
 
 			// The preview comes from the server and carries the same property.
