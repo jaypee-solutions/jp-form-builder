@@ -366,6 +366,11 @@ the template, not here.
 
 Requirements: Composer, Node 22.22+ (wp-env 12), and Docker or Podman (for `wp-env`).
 
+For local WordPress agent skills, run `apm install --frozen` with
+[Agent Package Manager](https://github.com/microsoft/apm) 0.40.0 and access to
+the repositories in `apm.yml`. Commit `apm.yml` and `apm.lock.yaml`, not the
+installed skills. APM is optional for building and testing the plugin.
+
 ```bash
 composer install
 npm install
