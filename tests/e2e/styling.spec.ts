@@ -139,7 +139,7 @@ test.describe( 'Form styling', () => {
 			await openInEditor( page, pageId, 'jp-form-builder/embed' );
 			await canvas.locator( '.wp-block-jp-form-builder-embed' ).first().click();
 			await page.getByRole( 'tab', { name: 'Styles' } ).click();
-			await page.getByRole( 'button', { name: 'Soft' } ).click();
+			await page.getByRole( 'radio', { name: 'Soft', exact: true } ).click();
 			await expect( canvas.locator( '.wp-block-jp-form-builder-embed' ).first() ).toHaveClass( /is-style-soft/ );
 
 			await page.getByRole( 'button', { name: 'Field background' } ).click();
