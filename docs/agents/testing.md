@@ -13,6 +13,7 @@
 - `npm run test:e2e:run` checks that the site on its port serves this checkout (it compares `readme.txt`). If another plugin's wp-env answers there, it exits with an error instead of testing that site; set `WP_ENV_PORT`/`WP_ENV_TESTS_PORT` to a free pair.
 - `scripts/test-locales.txt` (from the `test_locales` answer, default `de_DE`) lists the locales whose WordPress core language packs `npm run env:start` and `npm run env:seed` install into both the `cli` and `tests-cli` environments (`wp language core install`); a failed install stops the run. The packs come from api.wordpress.org, so the first start needs network. A plugin's own `languages/*.po` are compiled to the gitignored `.mo` by `scripts/compile-translations.sh`, which `test:integration` and `test:e2e:run` run before the tests and which fails without `msgfmt`.
 - Run `composer install` after every pull or merge. Composer resolves for PHP 8.0 while the host PHP is newer, so stale `vendor/` packages may use syntax unsupported by wp-env PHP.
+- CI installs the latest composer image, WooCommerce and other `latest-stable` plugins, while wp-env keeps the plugin versions it first downloaded. When CI fails and the same test passes locally, compare versions before theorising about timing: `just env-start` warns when the cached WooCommerce is older than latest-stable, and `just env-update` refreshes it. The CI `schedule` trigger runs weekly so such drift shows up on main.
 
 ## Done criterion
 
@@ -39,3 +40,8 @@ Import `test`/`expect` from `tests/e2e/support/fixtures.ts`, `wpCli` from `tests
 To test a translated screen, log in with `login()` from `tests/e2e/support/auth.ts` and wrap the steps in `withUserLocale( page, 'de_DE', async () => { … } )` from `tests/e2e/support/locale.ts`. It sets the admin user's locale through REST (`/wp/v2/users/me`), restores the previous value in `finally`, and fails if the language pack is not installed. `tests/e2e/locale.spec.ts` (generated when `de_DE` is in `test_locales`) proves the setup: a `de_DE` user sees "Einstellungen" in the admin menu. Integration tests use `switch_to_locale()` instead.
 Take screenshots with Chromium (the default Playwright project): headless WebKit clips sandboxed `srcdoc` iframes.
 `wpCli()` returns WP-CLI's stdout verbatim minus the final newline; wp-env status lines and PHP notices go to stderr. Each call takes about 2 s, so put a test's bulk WP-CLI work into one `wp eval`.
+Log in as any user without the wp-admin round trip with `loginAs( page, user?, password? )` from `tests/e2e/support/auth.ts` (administrator by default). Specs never define their own `wpCli`, `execFileSync` or login helper; `scripts/check-test-seams.sh` rejects `execFileSync` in specs.
+
+## Diagnosing browser behaviour
+
+When something works through the REST API or WP-CLI but a browser flow hangs or shows the wrong thing, reproduce it in a throwaway spec `tests/e2e/zz-<topic>.spec.ts` and delete it afterwards. Call `probe( page )` from `tests/e2e/support/probe.ts` first: it prints non-GET responses, failed requests, console errors and uncaught page errors with their stack. The first page error with a stack is usually the cause. Add `tests/e2e/zz-*.spec.ts` to `.gitignore` so a scratch spec cannot be committed.
