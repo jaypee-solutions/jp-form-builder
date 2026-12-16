@@ -9,6 +9,9 @@
 GLOSSARY.md
 apm.lock.yaml
 apm.yml
+.apm
+justfile
+justfile.project
 .copier-answers.yml
 .editorconfig
 .github
