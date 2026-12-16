@@ -6,6 +6,10 @@ on:
   push:
     branches: [ '**' ]
   workflow_dispatch:
+  # Weekly run on the default branch: CI installs the latest composer image, WordPress plugins and
+  # Alpine packages, so drift in them shows up on main instead of on the next feature PR.
+  schedule:
+    - cron: '17 5 * * 1'
 
 jobs:
   lint:
